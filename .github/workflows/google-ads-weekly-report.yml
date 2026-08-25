@@ -1,0 +1,78 @@
+name: Google Ads - export hebdomadaire
+
+on:
+  schedule:
+    # Tous les lundis a 06:00 UTC (avant le point d'equipe)
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      customer_id:
+        description: "Customer ID Google Ads (defaut: secret GOOGLE_ADS_CUSTOMER_ID)"
+        required: false
+      weeks:
+        description: "Nombre de semaines pleines a exporter"
+        required: false
+        default: "4"
+      by_campaign:
+        description: "Ajouter le detail par campagne"
+        type: boolean
+        required: false
+        default: true
+      new_customer_actions:
+        description: "Noms des actions de conversion 'nouveau client' (separes par des virgules)"
+        required: false
+        default: ""
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer les dependances
+        run: pip install -r requirements.txt
+
+      - name: Extraire les metriques Google Ads
+        env:
+          GOOGLE_ADS_DEVELOPER_TOKEN: ${{ secrets.GOOGLE_ADS_DEVELOPER_TOKEN }}
+          GOOGLE_ADS_CLIENT_ID: ${{ secrets.GOOGLE_ADS_CLIENT_ID }}
+          GOOGLE_ADS_CLIENT_SECRET: ${{ secrets.GOOGLE_ADS_CLIENT_SECRET }}
+          GOOGLE_ADS_REFRESH_TOKEN: ${{ secrets.GOOGLE_ADS_REFRESH_TOKEN }}
+          GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
+          GOOGLE_ADS_USE_PROTO_PLUS: "true"
+          CUSTOMER_ID: ${{ github.event.inputs.customer_id || secrets.GOOGLE_ADS_CUSTOMER_ID }}
+          WEEKS: ${{ github.event.inputs.weeks || '4' }}
+          BY_CAMPAIGN: ${{ github.event.inputs.by_campaign || 'true' }}
+          NEW_CUSTOMER_ACTIONS: ${{ github.event.inputs.new_customer_actions || '' }}
+        run: |
+          mkdir -p reports
+          TODAY=$(date +%F)
+          ARGS=(--customer-id "$CUSTOMER_ID" --weeks "$WEEKS" --output "reports/google_ads_semaine_${TODAY}.csv")
+          if [ "$BY_CAMPAIGN" = "true" ]; then
+            ARGS+=(--by-campaign)
+          fi
+          if [ -n "$NEW_CUSTOMER_ACTIONS" ]; then
+            ARGS+=(--new-customer-actions "$NEW_CUSTOMER_ACTIONS")
+          fi
+          python scripts/google_ads_weekly_report.py "${ARGS[@]}"
+
+      - name: Publier le CSV en artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: google-ads-semaine
+          path: reports/google_ads_semaine_*.csv
+          retention-days: 90
+
+      - name: Committer l'historique dans reports/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reports/google_ads_semaine_*.csv
+          git diff --cached --quiet && echo "Rien a committer" || git commit -m "chore: export Google Ads hebdomadaire $(date +%F)"
+          git push

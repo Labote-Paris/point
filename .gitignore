@@ -1,0 +1,4 @@
+google-ads.yaml
+__pycache__/
+*.pyc
+.venv/

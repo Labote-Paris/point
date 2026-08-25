@@ -1,0 +1,13 @@
+# Copiez ce fichier en "google-ads.yaml" (jamais commite - deja dans .gitignore)
+# et remplissez les valeurs. Voir README.md pour la procedure d'obtention de
+# chaque valeur.
+
+developer_token: "VOTRE_DEVELOPER_TOKEN"
+client_id: "VOTRE_OAUTH_CLIENT_ID.apps.googleusercontent.com"
+client_secret: "VOTRE_OAUTH_CLIENT_SECRET"
+refresh_token: "VOTRE_REFRESH_TOKEN"
+
+# Uniquement si le compte est gere via un compte manager (MCC) :
+# login_customer_id: "1234567890"
+
+use_proto_plus: true
