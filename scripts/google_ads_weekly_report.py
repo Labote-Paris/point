@@ -100,8 +100,11 @@ def build_client(args):
 
 
 def run_query(client, customer_id, query):
+    # Kept as a generator function so `service` (and its underlying gRPC
+    # channel) stays alive for the lifetime of the stream iteration -
+    # returning it directly let the channel get garbage-collected mid-stream.
     service = client.get_service("GoogleAdsService")
-    return service.search_stream(customer_id=customer_id, query=query)
+    yield from service.search_stream(customer_id=customer_id, query=query)
 
 
 def fetch_core_metrics(client, customer_id, start, end, by_campaign):
