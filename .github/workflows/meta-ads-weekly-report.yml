@@ -41,7 +41,7 @@ jobs:
       - name: Extraire les metriques Meta Ads
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
-          AD_ACCOUNT_ID: ${{ github.event.inputs.ad_account_id || secrets.META_AD_ACCOUNT_ID }}
+          AD_ACCOUNT_ID: ${{ github.event.inputs.ad_account_id || secrets.AD_ACCOUNT_ID }}
           WEEKS: ${{ github.event.inputs.weeks || '4' }}
           BY_CAMPAIGN: ${{ github.event.inputs.by_campaign || 'true' }}
           NEW_CUSTOMER_ACTIONS: ${{ github.event.inputs.new_customer_actions || '' }}

@@ -103,7 +103,7 @@ Secrets a ajouter dans l'environment GitHub `Meta` :
 | Secret | Valeur |
 |---|---|
 | `META_ACCESS_TOKEN` | access token |
-| `META_AD_ACCOUNT_ID` | `act_123456789` |
+| `AD_ACCOUNT_ID` | `act_123456789` |
 
 Usage local :
 ```bash
