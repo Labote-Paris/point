@@ -88,6 +88,36 @@ workflow". Vous pouvez y surcharger ponctuellement le customer_id, le nombre
 de semaines, l'option par-campagne et les actions "nouveau client" sans
 toucher au code.
 
+## Meta Ads (Facebook/Instagram)
+
+Meme principe, script separe `scripts/meta_ads_weekly_report.py` et workflow
+`.github/workflows/meta-ads-weekly-report.yml` (environment GitHub `Meta`).
+
+Mise en place :
+1. Creer une app sur developers.facebook.com, activer le produit "Marketing API".
+2. Generer un access token (systeme utilisateur) avec la permission `ads_read`.
+3. Recuperer l'ad account id, format `act_123456789`.
+
+Secrets a ajouter dans l'environment GitHub `Meta` :
+
+| Secret | Valeur |
+|---|---|
+| `META_ACCESS_TOKEN` | access token |
+| `META_AD_ACCOUNT_ID` | `act_123456789` |
+
+Usage local :
+```bash
+python scripts/meta_ads_weekly_report.py \
+    --ad-account-id act_123456789 \
+    --weeks 4 \
+    --by-campaign
+```
+
+Meta n'a pas de metrique "conversions" universelle : `conversions` /
+`valeur_conversion` somment les actions dont le type contient
+`purchase` ou `omni_purchase` (`--conversion-actions` pour changer).
+`nouveaux_clients` reste vide sauf si `--new-customer-actions` est fourni.
+
 ## Notes
 
 - Les valeurs `spend` sont en devise du compte (cost_micros / 1 000 000).

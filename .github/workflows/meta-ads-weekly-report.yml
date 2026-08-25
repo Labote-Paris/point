@@ -1,0 +1,73 @@
+name: Meta Ads - export hebdomadaire
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      ad_account_id:
+        description: "Ad account Meta (defaut: secret META_AD_ACCOUNT_ID)"
+        required: false
+      weeks:
+        description: "Nombre de semaines pleines a exporter"
+        required: false
+        default: "4"
+      by_campaign:
+        description: "Ajouter le detail par campagne"
+        type: boolean
+        required: false
+        default: true
+      new_customer_actions:
+        description: "action_type Meta a considerer comme 'nouveau client' (separes par des virgules)"
+        required: false
+        default: ""
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    environment: Meta
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Installer les dependances
+        run: pip install requests
+
+      - name: Extraire les metriques Meta Ads
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          AD_ACCOUNT_ID: ${{ github.event.inputs.ad_account_id || secrets.META_AD_ACCOUNT_ID }}
+          WEEKS: ${{ github.event.inputs.weeks || '4' }}
+          BY_CAMPAIGN: ${{ github.event.inputs.by_campaign || 'true' }}
+          NEW_CUSTOMER_ACTIONS: ${{ github.event.inputs.new_customer_actions || '' }}
+        run: |
+          mkdir -p reports
+          TODAY=$(date +%F)
+          ARGS=(--ad-account-id "$AD_ACCOUNT_ID" --weeks "$WEEKS" --output "reports/meta_ads_semaine_${TODAY}.csv")
+          if [ "$BY_CAMPAIGN" = "true" ]; then
+            ARGS+=(--by-campaign)
+          fi
+          if [ -n "$NEW_CUSTOMER_ACTIONS" ]; then
+            ARGS+=(--new-customer-actions "$NEW_CUSTOMER_ACTIONS")
+          fi
+          python scripts/meta_ads_weekly_report.py "${ARGS[@]}"
+
+      - name: Publier le CSV en artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: meta-ads-semaine
+          path: reports/meta_ads_semaine_*.csv
+          retention-days: 90
+
+      - name: Committer l'historique dans reports/
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reports/meta_ads_semaine_*.csv
+          git diff --cached --quiet && echo "Rien a committer" || git commit -m "chore: export Meta Ads hebdomadaire $(date +%F)"
+          git push
