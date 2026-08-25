@@ -26,6 +26,7 @@ on:
 jobs:
   export:
     runs-on: ubuntu-latest
+    environment: Google
     permissions:
       contents: write
     steps:

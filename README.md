@@ -63,8 +63,9 @@ lundis a 06:00 UTC, exporte les 4 dernieres semaines pleines, et :
 
 ### Secrets GitHub a configurer une fois
 
-Dans le repo GitHub `labote-paris/point` : Settings > Secrets and variables >
-Actions > New repository secret :
+Les secrets sont stockes dans l'**environment** GitHub `Google` (Settings >
+Environments > Google > Environment secrets), et non dans les secrets de
+repo - le workflow reference `environment: Google` pour y avoir acces :
 
 | Secret | Valeur |
 |---|---|
@@ -74,6 +75,11 @@ Actions > New repository secret :
 | `GOOGLE_ADS_REFRESH_TOKEN` | refresh token |
 | `GOOGLE_ADS_LOGIN_CUSTOMER_ID` | (optionnel) ID du compte manager (MCC) si applicable |
 | `GOOGLE_ADS_CUSTOMER_ID` | customer ID du compte Labote a exporter par defaut |
+
+Si l'environment `Google` a des regles de protection (reviewers requis,
+branches autorisees limitees), le job planifie par le cron attendra une
+validation manuelle avant de s'executer - verifiez Settings > Environments >
+Google > Deployment protection rules si l'automatisation semble bloquee.
 
 ### Lancer manuellement (sans attendre le lundi)
 
