@@ -16,6 +16,8 @@ Aucune publication depuis le 24/07/2026 (32+ jours au 25/08) — c'est le goulot
 
 Plus 3 brouillons Centella (complet depuis 11/08, hors gel P16 car refonte pas contenu neuf) : `centella-asiatica-ou-niacinamide`, `cica-peau`, `centella-peau-sensible-rougeurs`.
 
+**Brouillon hors suivi repéré le 25/08** (capture admin Shopify de Robin, absent des rapports précédents) : « À quel âge boire du collagène ? » — visibilité Hidden, créé par quelqu'un d'autre que la routine. À qualifier au prochain run (sujet/cluster, état gabarit, requête cible) avant de l'ajouter formellement à la file.
+
 ## File « à rédiger »
 
 **Gelée par P16 depuis le 07-11/08 jusqu'au 01/09** (arbitrage à trancher à la rétro mensuelle du 01/09) — capacité redirigée vers refontes + CTR.
