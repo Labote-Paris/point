@@ -70,21 +70,83 @@ curl "https://graph.facebook.com/v21.0/17841402256946867/insights?metric=profile
 
 Si ce canal devient récurrent dans le reporting, envisager d'écrire `scripts/instagram_weekly_report.py` sur le même modèle que les deux autres.
 
+## Klaviyo — coût d'abonnement (spend)
+
+Klaviyo n'expose pas son propre coût d'abonnement via l'API (ce n'est pas une
+donnée de campagne). Coût réel confirmé par capture d'écran de la facturation
+Klaviyo le 15/09/2026 :
+
+- **Abonnement Profils + E-mail : 650,00 $US/mois** (palier "45k Profiles,
+  450k Emails"). Peut changer de palier si la liste de contacts grossit —
+  revérifier dans Klaviyo > Settings > Billing si le montant semble décorréler
+  du reporting.
+- Convertir en EUR au taux du jour (ex. via `https://api.frankfurter.dev/v1/latest?from=USD&to=EUR`)
+  plutôt que d'utiliser un taux fige en dur.
+- Dans le tableau "Acquisition" du deck (colonne Spend, ligne Klaviyo) :
+  utiliser ce montant **mensuel complet**, non proratisé, même sur une ligne
+  "month-to-date" — même convention que le fixe mensuel de Claris (Influence).
+
+## Meta Ads — miniatures créatives (pour la slide "Meta contenus" / tops-flops)
+
+Testé et fonctionnel le 15/09/2026, avec le même token System User que Meta Ads :
+
+```bash
+# 1. Insights par annonce (spend, actions, action_values) sur la periode
+curl -s "https://graph.facebook.com/v21.0/act_10152740689823714/insights?level=ad&fields=ad_id,ad_name,spend,impressions,actions,action_values&time_range={\"since\":\"YYYY-MM-DD\",\"until\":\"YYYY-MM-DD\"}&limit=50&access_token=$TOKEN"
+
+# 2. Miniature créative pour une annonce donnée (thumbnail_width/height pour une résolution correcte —
+#    64x64 par défaut si on ne les précise pas, trop petit pour une slide)
+curl -s "https://graph.facebook.com/v21.0/<AD_ID>?fields=creative.thumbnail_width(600).thumbnail_height(600){thumbnail_url}&access_token=$TOKEN"
+# thumbnail_url renvoyé est une URL CDN signée, téléchargeable directement (pas d'auth supplémentaire nécessaire, expire au bout d'un moment)
+```
+
+- Classer les annonces par ROAS (action_values purchase / spend) ou par
+  volume d'achats pour désigner les "tops" et "flops" de la période.
+- Attention à l'encodage du paramètre `time_range` dans une commande shell :
+  passer le JSON tel quel entre guillemets doubles fait que bash interprète
+  `{...}` comme une expansion d'accolades si on n'échappe pas — préférer
+  `%7B...%7D` (URL-encodé) ou passer par un script Python/`requests` plutôt
+  que `curl` en ligne de commande brute.
+- Pas encore de script dédié (`scripts/meta_ads_creative_report.py` serait le
+  nom logique) — à écrire si ce tri top/flop devient systématique chaque mois.
+
 ## Le deck PowerPoint mensuel
 
 Le montage habituel du PPTX se fait dans une autre conversation claude.ai qui a
 Shopify/Klaviyo en direct. Mais une session peut aussi construire le deck ici
-(voir `Point_equipe_Aout_2026.pptx` généré en août 2026 à partir du template
+(voir `Point_equipe_Aout_2026.pptx`/`Point_equipe_Septembre_2026.pptx` dans le
+scratchpad de session, généré à partir du template
 `Point_equipe_Juillet_2026.pptx`) :
 
-- Structure de référence (15 slides) : Performance B2C, Acquisition,
-  Meta, Meta contenus, Klaviyo, Réseaux sociaux, SEO (×2), Influence,
-  KPIs B2B (×2 + suite), slide blanche, Animations commerciales (×2).
+- Structure de référence : Performance B2C, Acquisition, Meta, Meta contenus
+  (tops/flops), Klaviyo, Réseaux sociaux, SEO (×2), Influence, KPIs B2B
+  (×2 + suite), Animations commerciales (×2). Le deck a grossi à 19 slides en
+  août avec l'ajout d'un volet B2B plus détaillé (Résultats commerciaux,
+  Prospection, Formation, etc.) fourni par l'équipe — vérifier le nombre
+  réel de slides à chaque reprise (`markitdown deck.pptx | grep "Slide number"`)
+  plutôt que de supposer 15 ou 19.
 - Les slides Performance B2C / Acquisition / Meta / Klaviyo / Influence sont
   entièrement pilotables par API (Shopify + Klaviyo + Google Ads + Meta Ads).
-- Les slides SEO, contenus Meta (tops/flops), B2B, animations commerciales
+- **Meta contenus (tops/flops) EST pilotable** via l'API Meta (voir
+  "Meta Ads — miniatures créatives" ci-dessus) : classement par ROAS/achats +
+  téléchargement des miniatures créatives. Ne pas la laisser en "conservée
+  telle quelle" par défaut — c'est une des rares slides qualitatives qui a en
+  fait des données API disponibles, contrairement au SEO ou aux factures
+  influenceurs.
+- **Toute figure récupérée par API doit être répercutée dans le contenu
+  visible de la slide (texte/tableau), pas seulement dans les notes
+  orateur**, quand ce contenu est du texte éditable (bullets, stats). Les
+  notes orateur documentent la méthodologie/source en plus, elles ne
+  remplacent pas la mise à jour visible. Exception : un graphique/image
+  qu'on ne peut pas régénérer (ex. le graphe mensuel abonnés/vues
+  d'Instagram) reste tel quel, mais dans ce cas les nouvelles données
+  ponctuelles (reach, profile views, follower count actuel) doivent quand
+  même apparaître quelque part de visible sur la slide (texte à côté du
+  graphique), pas seulement en note.
+- Les slides SEO, B2B (commentaires qualitatifs), animations commerciales
   restent manuels/qualitatifs — pas de connecteur pour Search Console, pas de
-  données pour la curation créative ou les factures influenceurs.
+  données pour les factures influenceurs (formules de commission calculables,
+  voir plus bas, mais pas les factures elles-mêmes).
 - **Toujours documenter la méthodologie et les approximations dans les notes
   orateur de chaque slide modifié** (source exacte, période, ce qui n'a pas pu
   être obtenu) plutôt que de fabriquer un chiffre. Les colonnes "nouveaux
