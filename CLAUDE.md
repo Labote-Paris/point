@@ -118,13 +118,70 @@ Shopify/Klaviyo en direct. Mais une session peut aussi construire le deck ici
 scratchpad de session, généré à partir du template
 `Point_equipe_Juillet_2026.pptx`) :
 
-- Structure de référence : Performance B2C, Acquisition, Meta, Meta contenus
+- Structure de référence : Performance B2C, Acquisition, [French Days ou
+  autre opération commerciale ponctuelle, si applicable], Meta, Meta contenus
   (tops/flops), Klaviyo, Réseaux sociaux, SEO (×2), Influence, KPIs B2B
-  (×2 + suite), Animations commerciales (×2). Le deck a grossi à 19 slides en
-  août avec l'ajout d'un volet B2B plus détaillé (Résultats commerciaux,
-  Prospection, Formation, etc.) fourni par l'équipe — vérifier le nombre
-  réel de slides à chaque reprise (`markitdown deck.pptx | grep "Slide number"`)
-  plutôt que de supposer 15 ou 19.
+  (×2 + suite), Animations commerciales (×2). Le deck a grossi à 19-20 slides
+  avec l'ajout d'un volet B2B plus détaillé (Résultats commerciaux,
+  Prospection, Formation, etc.) fourni par l'équipe et de slides ponctuelles
+  (ex. French Days) — vérifier le nombre réel de slides à chaque reprise
+  (`markitdown deck.pptx | grep "Slide number"`) plutôt que de supposer un
+  nombre fixe, **et vérifier la position réelle de chaque slide nommée
+  ci-dessous à chaque reprise** : une insertion (ex. French Days) décale la
+  numérotation affichée de toutes les slides suivantes sans changer leur nom
+  de fichier physique (`slideN.xml`) — toujours raisonner par nom de slide,
+  jamais par numéro mémorisé d'une session précédente.
+
+### Checklist obligatoire à chaque mise à jour du deck
+
+**Cause du problème répété : plusieurs mises à jour ont oublié la slide
+Meta contenus (tops/flops) et/ou la slide SEO parce que l'attention s'est
+portée sur les slides "évidentes" (Performance B2C, Acquisition). Pour ne
+plus reproduire ça, dérouler explicitement CETTE liste à chaque mise à
+jour du deck, dans l'ordre, et donner un statut à CHAQUE ligne dans la
+réponse à l'utilisateur (fait / bloqué + raison / non applicable ce
+mois-ci) — ne jamais s'arrêter après les 2-3 premières slides sans avoir
+statué sur toutes :**
+
+1. Performance B2C — pilotable (Shopify)
+2. Acquisition — pilotable (Shopify + Klaviyo + Google Ads + Meta Ads)
+3. Opération commerciale ponctuelle en cours (ex. French Days) — pilotable
+   (Shopify + Klaviyo), à créer/mettre à jour seulement si une opération de
+   ce type est en cours ou vient de se terminer
+4. Meta (tableau mensuel) — pilotable (Meta Ads)
+5. **Meta contenus / tops-flops** — pilotable (voir "Meta Ads — miniatures
+   créatives" ci-dessus) : retélécharger les miniatures et refaire le
+   classement à CHAQUE mise à jour, même "month-to-date", tant que l'API
+   Meta répond. Ne jamais se contenter des tops/flops d'une période
+   antérieure sans le signaler explicitement comme périmé.
+6. Klaviyo — pilotable (Klaviyo)
+7. Réseaux sociaux (Instagram organique) — pilotable pour les stats
+   ponctuelles (reach, profile views, abonnés actuels) via le token Meta ;
+   le graphique historique reste une image statique à ne pas régénérer
+   sans nouvelles données mensuelles complètes
+8. SEO (×2 slides) — **bloqué tant que le fichier de clé JSON du compte de
+   service GCP (`claude@glp1-490307.iam.gserviceaccount.com`) n'a pas été
+   fourni.** L'utilisateur a donné l'accès UI (Search Console + Google
+   Analytics) mais ça ne suffit pas : sans le fichier JSON pour signer les
+   requêtes API, ces slides restent non pilotables. Vérifier à chaque
+   session si le fichier a été uploadé (dossier uploads de la session)
+   avant de déclarer le blocage encore actif — ne pas redemander à
+   l'utilisateur de re-confirmer l'accès UI, il l'a déjà fait plusieurs
+   fois, c'est le fichier de clé qui manque.
+9. Influence — pilotable (Klaviyo/Shopify + tableur "La Beauté by Labote"
+   pour les commissions réelles)
+10. KPIs B2B / Animations commerciales — manuel/qualitatif, laissé tel quel
+    sauf contenu fourni par l'équipe
+
+**Si l'API Meta est bloquée par la politique réseau de la session** (vérifier
+via `curl -sS "$HTTPS_PROXY/__agentproxy/status"` puis un vrai test contre
+`graph.facebook.com` — le status général ne dit pas si ce host précis est
+bloqué), le signaler explicitement pour TOUTES les slides concernées
+(Meta tableau, Meta contenus tops/flops, Instagram organique), avec un
+suffixe de date de dernière donnée fraîche (ex. "(15/09)") sur chaque
+chiffre resté périmé, plutôt que de laisser certaines slides silencieusement
+non retouchées.
+
 - Les slides Performance B2C / Acquisition / Meta / Klaviyo / Influence sont
   entièrement pilotables par API (Shopify + Klaviyo + Google Ads + Meta Ads).
 - **Meta contenus (tops/flops) EST pilotable** via l'API Meta (voir
